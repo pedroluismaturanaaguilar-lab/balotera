@@ -364,74 +364,98 @@ async function loadDropdownContent() {
 }
 
 // ========== FUNCIONES DE IMPRESIÓN ==========
-function printWithHiddenIframe(htmlContent) {
-  const iframe = document.createElement('iframe');
-  iframe.style.position = 'absolute';
-  iframe.style.width = '0';
-  iframe.style.height = '0';
-  iframe.style.border = 'none';
-  document.body.appendChild(iframe);
-  const iframeDoc = iframe.contentWindow.document;
-  iframeDoc.open();
-  iframeDoc.write(htmlContent);
-  iframeDoc.close();
-  iframe.contentWindow.focus();
-  iframe.contentWindow.print();
-  setTimeout(() => {
-    document.body.removeChild(iframe);
-  }, 1000);
-}
+
 
 function generateThermalReceipt(ticketCode, combinations, total, paid = false) {
   const date = new Date().toLocaleString();
   const lines = [];
-  lines.push('========================');
-  lines.push('🎫 LA BALOTERA GANADORA');
-  lines.push('========================');
-  lines.push(`Código: ${ticketCode}`);
+
+  lines.push('LA BALOTERA GANADORA');
+  lines.push('------------------------');
+  lines.push(`Codigo: ${ticketCode}`);
   lines.push(`Fecha: ${date}`);
   lines.push('------------------------');
   lines.push('COMBINACIONES:');
+
   for (const combo of combinations) {
     lines.push(`${combo.numbers.join(',')} - $${combo.betValue}`);
   }
+
   lines.push('------------------------');
   lines.push(`TOTAL: $${total}`);
+
   if (paid) {
-    lines.push('------------------------');
-    lines.push('✅ PAGADA');
+    lines.push('PAGADA');
     lines.push(`Pago: ${new Date().toLocaleString()}`);
   } else {
-    lines.push('------------------------');
     lines.push('PRESENTE ESTA BOLETA');
     lines.push('PARA COBRAR');
   }
-  lines.push('========================');
+
+  lines.push('------------------------');
   lines.push('GRACIAS POR JUGAR');
-  lines.push('========================');
-  lines.push('');
-  lines.push('');
-  lines.push('');
+
   return `<!DOCTYPE html>
 <html>
 <head>
-  <meta charset="UTF-8">
-  <title>Boleta ${ticketCode}</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    @page { size: 58mm auto; margin: 0; }
-    @media print {
-      body { font-family: 'Courier New', monospace; font-size: 12px; font-weight: bold; width: 58mm; margin: 0; padding: 2mm; background: white; color: black; }
-      .receipt { width: 100%; text-align: center; }
-      .receipt div { white-space: pre-wrap; word-wrap: break-word; }
-    }
-  </style>
+<meta charset="UTF-8">
+<title>Boleta ${ticketCode}</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+@page {
+  size: 80mm auto;
+  margin: 0;
+}
+
+html, body {
+  width: 80mm;
+  margin: 0;
+  padding: 0;
+  background: white;
+  color: black;
+}
+
+body {
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 2mm;
+}
+
+.receipt {
+  width: 100%;
+  text-align: center;
+}
+
+.receipt div {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+@media print {
+  html, body {
+    width: 80mm;
+    margin: 0;
+    padding: 0;
+  }
+
+  .receipt {
+    page-break-inside: avoid;
+  }
+}
+</style>
 </head>
 <body>
-  <div class="receipt">${lines.map(l => `<div>${l}</div>`).join('\n')}</div>
+<div class="receipt">${lines.map(l => `<div>${l}</div>`).join('')}</div>
 </body>
 </html>`;
 }
+
 
 // ========== AGREGAR COMBINACIÓN Y MÁQUINA ==========
 document.getElementById('addComboBtn').addEventListener('click', () => {
